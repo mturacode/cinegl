@@ -8,17 +8,15 @@
 
 ## Quickstart
 
-Requirements: Node ≥ 20, pnpm, ffmpeg on `PATH`, and Google Chrome (or Playwright's Chromium in `~/Library/Caches/ms-playwright`, or any Chrome via `CINEGL_CHROME=/path/to/chrome`).
+Requirements: Node ≥ 20, ffmpeg on `PATH`, and Google Chrome (or Playwright's Chromium in `~/Library/Caches/ms-playwright`, or any Chrome via `CINEGL_CHROME=/path/to/chrome`).
 
 ```sh
-git clone https://github.com/mturacode/cinegl && cd cinegl
-pnpm install
-pnpm build
+curl -O https://raw.githubusercontent.com/mturacode/cinegl/main/examples/launch.cine.yaml
 
-node dist/cli.js validate  examples/launch.cine.yaml
-node dist/cli.js preview   examples/launch.cine.yaml          # live reload, scrub bar, space = play
-node dist/cli.js keyframes examples/launch.cine.yaml -o out/kf # 3 PNGs at 10/50/90 %
-node dist/cli.js render    examples/launch.cine.yaml -o out/launch.mp4
+npx cinegl validate  launch.cine.yaml
+npx cinegl preview   launch.cine.yaml                   # live reload, scrub bar, space = play
+npx cinegl keyframes launch.cine.yaml -o out/kf         # 3 PNGs at 10/50/90 %
+npx cinegl render    launch.cine.yaml -o out/launch.mp4
 
 # GIF for a README
 ffmpeg -i out/launch.mp4 -vf "fps=30,scale=960:-1:flags=lanczos,hqdn3d=3:3:6:6,split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=2:diff_mode=rectangle" out/launch.gif
@@ -48,7 +46,9 @@ clips:
     text: "Rendered with cinegl"
 ```
 
-Clip types: `terminal3d`, `codeMorph`, `title`, `badge`, `architecture` (an animated system diagram: glass node cards, edges that draw on in order, particles flowing along them; auto layout from the edge list). The whole schema, the aesthetic checklist and the agent loop are in [`skill/SKILL.md`](skill/SKILL.md); the full 12 s example is [`examples/launch.cine.yaml`](examples/launch.cine.yaml), the 8 s diagram is [`examples/architecture.cine.yaml`](examples/architecture.cine.yaml). ![cinegl: last frame of examples/architecture.cine.yaml, cinegl's own render pipeline as an animated diagram](docs/architecture.jpg)
+Clip types: `terminal3d`, `codeMorph`, `title`, `badge`, `architecture` (an animated system diagram: glass node cards, edges that draw on in order, particles flowing along them; auto layout from the edge list). The examples ship in the package (`node_modules/cinegl/examples/`) and in this repo; `npm i -g cinegl` installs `cinegl` and `cinegl-mcp` on your `PATH`. The whole schema, the aesthetic checklist and the agent loop are in [`skill/SKILL.md`](skill/SKILL.md); the full 12 s example is [`examples/launch.cine.yaml`](examples/launch.cine.yaml), the 8 s diagram is [`examples/architecture.cine.yaml`](examples/architecture.cine.yaml).
+
+![cinegl: last frame of examples/architecture.cine.yaml, cinegl's own render pipeline as an animated diagram](docs/architecture.jpg)
 
 <sub>The last frame of <code>examples/architecture.cine.yaml</code>: cinegl's own pipeline, drawn by cinegl.</sub>
 
@@ -60,10 +60,10 @@ line 9: clips[0].lines[1].speed: Invalid input: expected number, received string
 
 ## For agents
 
-Install the skill (copy `skill/` into your agent's skills folder) and register the MCP server:
+Install the skill (copy [`skill/`](skill/) into your agent's skills folder; it also ships in the package at `node_modules/cinegl/skill`) and register the MCP server:
 
 ```json
-{ "mcpServers": { "cinegl": { "command": "node", "args": ["/abs/path/to/cinegl/dist/mcp/server.js"] } } }
+{ "mcpServers": { "cinegl": { "command": "npx", "args": ["-y", "-p", "cinegl", "cinegl-mcp"] } } }
 ```
 
 Three tools: `validate_scene`, `render_keyframes` (returns PNG images the model can look at) and `render`. Each takes inline `yaml` or a `path`.
@@ -82,7 +82,6 @@ Render speed on an Apple M2 Pro (headless Chrome on Metal): the 12 s 1080p60 exa
 - **Needs real Chrome + GPU for speed.** Without a GPU, `CINEGL_SOFTWARE_GL=1` uses SwiftShader: it works but is several times slower.
 - **Default encode is visually lossless, not lossless.** Frames travel as JPEG q0.95 and the MP4 is H.264 CRF 20. Use `--lossless --crf 0` for archival masters (large files).
 - **GIFs are big.** A full-frame moving gradient with film grain does not compress well as GIF (the example is ~40 MB). Prefer the MP4 in READMEs and posts.
-- Not published to npm yet; run it from a checkout.
 
 ## Development
 
