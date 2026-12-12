@@ -9,11 +9,15 @@ describe('skill/SKILL.md', () => {
     expect(skill).toMatch(/^---\nname: cinegl\ndescription: .+\n---\n/);
   });
 
-  it('ships a full example that actually validates', () => {
+  it('ships examples that actually validate: the 12 s launch video and the 8 s architecture diagram', () => {
     const blocks = [...skill.matchAll(/```yaml\n([\s\S]*?)```/g)].map((m) => m[1]!);
-    expect(blocks).toHaveLength(1);
-    const r = parseScene(blocks[0]!);
-    if (!r.ok) throw new Error(formatErrors(r.errors));
-    expect(frameCount(r.scene)).toBe(720);
+    expect(blocks).toHaveLength(2);
+    const frames = blocks.map((b) => {
+      const r = parseScene(b);
+      if (!r.ok) throw new Error(formatErrors(r.errors));
+      return [frameCount(r.scene), r.scene.clips.map((c) => c.type).join(',')];
+    });
+    expect(frames[0]![0]).toBe(720);
+    expect(frames[1]).toEqual([480, 'architecture']);
   });
 });

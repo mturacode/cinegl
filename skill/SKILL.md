@@ -1,6 +1,6 @@
 ---
 name: cinegl
-description: Make 3D motion-graphics launch videos from a YAML scene (glass terminal typing a command, code morph, title reveal, badge) and render them frame-exact to MP4/WebM. Use when asked for a launch video, product teaser, terminal demo clip or animated title card. Always look at keyframes before rendering the full video.
+description: Make 3D motion-graphics launch videos and technical explainers from a YAML scene (glass terminal typing a command, code morph, title reveal, badge, animated architecture diagram) and render them frame-exact to MP4/WebM. Use when asked for a launch video, product teaser, terminal demo clip, animated title card or system/pipeline diagram video. Always look at keyframes before rendering the full video.
 ---
 
 # cinegl
@@ -71,6 +71,12 @@ clips:       # any order; later clips draw on top
     subtitleColor  align: center|left  stagger: 0.035  glow: 0.35
   - type: badge                # pill with mono text, e.g. the install command
     text  icon?  size: 0.22  color  accent
+  - type: architecture         # system diagram: glass cards, glowing edges, flowing particles
+    nodes:  [{ id, label, sublabel?, at?: [x,y,z], color? }]   # ids unique: [A-Za-z0-9_.-]
+    edges:  [{ from, to, label? }]                              # from/to must be node ids
+    layout: auto|manual        # auto: left-to-right layers from the edges; manual: every node needs `at`
+    gap: [0.8, 0.5]  labelSize: 0.2  accent: "#a78bfa"  card: "#0b0f17bf"  glow: 1
+    revealAt: 0.3  edgeDuration: 0.6  particles: 3  flowSpeed: 1.4   # particles per edge, units/s
 ```
 
 Easings: `linear easeInQuad easeOutQuad easeInOutQuad easeInCubic easeOutCubic easeInOutCubic easeOutQuart easeInOutQuart easeOutExpo easeInOutExpo easeOutBack spring`.
@@ -129,8 +135,48 @@ clips:
     exit: none
 ```
 
+## Architecture diagram example (8 s)
+
+Nodes reveal in edge order: an edge draws on once its source is in, its target springs in as the edge lands, then particles flow along it. Declare edges in the order you want to tell the story. The reveal is compressed to fit the clip, so a long graph in a short clip just plays faster. Auto layout makes the diagram about 3.5-4 units per column wide: move the camera along it, then pull back (z ≈ 2 × columns + 9) for the full picture, and check the wide frame for readable sublabels.
+
+```yaml
+meta: { width: 1920, height: 1080, fps: 60, duration: 8, seed: 11 }
+background: { base: "#04050a", colors: ["#1d2a6b", "#0b4f6c", "#3d1d5e", "#123a8a"], intensity: 0.6 }
+camera:
+  fov: 35
+  keyframes:
+    - { t: 0, position: [-7.8, 0.8, 11], lookAt: [-7.2, 0, 0] }
+    - { t: 5.3, position: [6.4, 0.5, 11], lookAt: [6.8, 0, 0], ease: easeInOutQuad }
+    - { t: 7.3, position: [0, 0.9, 21], lookAt: [0, 0, 0], ease: easeInOutCubic }
+bloom: { strength: 0.7, radius: 0.55, threshold: 0.9 }
+clips:
+  - type: architecture
+    start: 0
+    duration: 8
+    rotation: [-4, 6, 0]
+    exit: none
+    labelSize: 0.19
+    nodes:
+      - { id: agent, label: Coding agent, sublabel: writes YAML }
+      - { id: mcp, label: MCP server, sublabel: render_keyframes, color: "#7ee787" }
+      - { id: cli, label: cinegl CLI, sublabel: validate · render, color: "#7ee787" }
+      - { id: runtime, label: cinegl runtime, sublabel: three.js · t = n / fps, color: "#58a6ff" }
+      - { id: chrome, label: Headless Chrome, sublabel: N pages in parallel, color: "#58a6ff" }
+      - { id: ffmpeg, label: ffmpeg, sublabel: ordered frames, color: "#f0883e" }
+      - { id: mp4, label: launch.mp4, sublabel: 1920x1080 · 60 fps, color: "#f778ba" }
+    edges:
+      - { from: agent, to: mcp, label: stdio }
+      - { from: agent, to: cli, label: shell }
+      - { from: mcp, to: runtime }
+      - { from: cli, to: runtime }
+      - { from: runtime, to: chrome, label: renderFrame(n) }
+      - { from: chrome, to: ffmpeg, label: JPEG frames }
+      - { from: ffmpeg, to: mp4, label: H.264 }
+```
+
 ## Limits to plan around
 
-- Four clip types only (terminal3d, codeMorph, title, badge). No images, video, audio or custom shaders yet.
+- Five clip types only (terminal3d, codeMorph, title, badge, architecture). No images, video, audio or custom shaders yet.
+- `architecture` lays out left to right only; cycles are drawn but the edge closing a cycle runs backwards across the diagram. More than ~6 columns gets small in a 1080p wide shot.
 - Text is Inter and JetBrains Mono (latin). Other scripts and symbols fall back to system fonts, which can differ between machines and break byte-identical output across machines.
 - Needs Chrome (or Playwright's Chromium) and ffmpeg on PATH. Headless GPU is used when available; `CINEGL_SOFTWARE_GL=1` forces SwiftShader (slow but works without a GPU).

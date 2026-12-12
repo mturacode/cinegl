@@ -23,7 +23,7 @@ v0 is done: `examples/launch.cine.yaml` (glass terminal, camera move, title, bad
 
 ## Honest limits (v0)
 
-- Four clip types (terminal3d, codeMorph, title, badge). No images, audio, video clips or custom shaders.
+- Five clip types (terminal3d, codeMorph, title, badge, architecture). No images, audio, video clips or custom shaders. `architecture` auto layout is left-to-right only; an edge that closes a cycle runs backwards across the diagram.
 - Determinism is verified per machine. Other GPUs, drivers or Chrome builds may differ in low bits.
 - Fonts are Inter + JetBrains Mono latin subsets; symbols (`✓ ◇ ━ ❯`) and non-latin text fall back to system fonts.
 - Needs Chrome (or `CINEGL_CHROME`) and ffmpeg. Verified only on macOS with an Apple GPU (~47 frames/s at 1080p on M2 Pro). `CINEGL_SOFTWARE_GL=1` works without a GPU but is slow.

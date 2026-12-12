@@ -47,7 +47,7 @@ clips:
     text: "Rendered with cinegl"
 ```
 
-Clip types: `terminal3d`, `codeMorph`, `title`, `badge`. The whole schema, the aesthetic checklist and the agent loop are in [`skill/SKILL.md`](skill/SKILL.md); the full 12 s example is [`examples/launch.cine.yaml`](examples/launch.cine.yaml). Bad scenes fail with the YAML path and line:
+Clip types: `terminal3d`, `codeMorph`, `title`, `badge`, `architecture` (an animated system diagram: glass node cards, edges that draw on in order, particles flowing along them; auto layout from the edge list). The whole schema, the aesthetic checklist and the agent loop are in [`skill/SKILL.md`](skill/SKILL.md); the full 12 s example is [`examples/launch.cine.yaml`](examples/launch.cine.yaml), the 8 s diagram is [`examples/architecture.cine.yaml`](examples/architecture.cine.yaml). Bad scenes fail with the YAML path and line:
 
 ```
 line 9: clips[0].lines[1].speed: Invalid input: expected number, received string
@@ -71,7 +71,7 @@ Render speed on an Apple M2 Pro (headless Chrome on Metal): the 12 s 1080p60 exa
 
 ## Honest limits
 
-- **v0, four clip types.** No images, video clips, audio, 3D models, custom shaders or per-character keyframing yet.
+- **v0, five clip types.** No images, video clips, audio, 3D models, custom shaders or per-character keyframing yet.
 - **Same machine, same bytes.** Determinism is verified on one machine. Different GPUs/drivers or Chrome versions can differ in low bits; cross-machine byte identity is not promised.
 - **Fonts.** Inter and JetBrains Mono, latin subsets. Symbols such as `✓ ◇ ━ ❯` and non-latin text fall back to system fonts, which vary by OS.
 - **Needs real Chrome + GPU for speed.** Without a GPU, `CINEGL_SOFTWARE_GL=1` uses SwiftShader: it works but is several times slower.
