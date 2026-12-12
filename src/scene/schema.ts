@@ -102,7 +102,38 @@ const Badge = z.strictObject({
   accent: Color.default('#a78bfa'),
 });
 
-export const Clip = z.discriminatedUnion('type', [Terminal3D, Title, CodeMorph, Badge]);
+const ArchNode = z.strictObject({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  sublabel: z.string().optional(),
+  at: Vec3.optional().describe('clip-local position; omit to let the auto layout place the node'),
+  color: Color.optional(),
+});
+
+const ArchEdge = z.strictObject({
+  from: z.string().min(1),
+  to: z.string().min(1),
+  label: z.string().optional(),
+});
+
+const Architecture = z.strictObject({
+  type: z.literal('architecture'),
+  ...clipBase,
+  nodes: z.array(ArchNode).min(1).max(32),
+  edges: z.array(ArchEdge).max(64).default([]),
+  layout: z.enum(['auto', 'manual']).default('auto'),
+  gap: Vec2.default([0.8, 0.5]).describe('space between cards in the auto layout [x, y]'),
+  labelSize: z.number().positive().default(0.2),
+  accent: Color.default('#a78bfa'),
+  card: Color.default('#0b0f17bf'),
+  revealAt: z.number().min(0).default(0.3).describe('seconds after clip start when the first node appears'),
+  edgeDuration: z.number().positive().max(5).default(0.6),
+  particles: z.number().int().min(0).max(12).default(3).describe('particles flowing along each edge'),
+  flowSpeed: z.number().min(0).max(10).default(1.4).describe('particle speed in world units per second'),
+  glow: z.number().min(0).max(2).default(1),
+});
+
+export const Clip = z.discriminatedUnion('type', [Terminal3D, Title, CodeMorph, Badge, Architecture]);
 
 const CameraKeyframe = z.strictObject({
   t: z.number().min(0),
@@ -165,6 +196,7 @@ export const SceneSchema = z
       if (clip.enter.duration + clip.exit.duration > clip.duration + 1e-6) {
         ctx.addIssue({ code: 'custom', path: ['clips', i, 'enter'], message: 'enter.duration + exit.duration is longer than the clip itself' });
       }
+      if (clip.type === 'architecture') checkGraph(clip, i, ctx);
     });
     let prev = -Infinity;
     scene.camera.keyframes.forEach((kf, i) => {
@@ -174,12 +206,40 @@ export const SceneSchema = z
     });
   });
 
+type ArchitectureOut = z.output<typeof Architecture>;
+
+/** Edges must name declared nodes, ids must be unique, manual layout needs every position. */
+function checkGraph(clip: ArchitectureOut, i: number, ctx: z.RefinementCtx): void {
+  const first = new Map<string, number>();
+  clip.nodes.forEach((n, k) => {
+    const prev = first.get(n.id);
+    if (prev !== undefined) {
+      ctx.addIssue({ code: 'custom', path: ['clips', i, 'nodes', k, 'id'], message: `duplicate node id "${n.id}" (already used by nodes[${prev}])` });
+    } else first.set(n.id, k);
+    if (clip.layout === 'manual' && !n.at) {
+      ctx.addIssue({ code: 'custom', path: ['clips', i, 'nodes', k], message: 'layout: manual needs `at: [x, y, z]` on every node' });
+    }
+  });
+  const known = [...first.keys()].join(', ');
+  clip.edges.forEach((e, k) => {
+    for (const end of ['from', 'to'] as const) {
+      if (!first.has(e[end])) {
+        ctx.addIssue({ code: 'custom', path: ['clips', i, 'edges', k, end], message: `unknown node id "${e[end]}"; known ids: ${known}` });
+      }
+    }
+    if (e.from === e.to) ctx.addIssue({ code: 'custom', path: ['clips', i, 'edges', k], message: 'an edge cannot connect a node to itself' });
+  });
+}
+
 export type Scene = z.output<typeof SceneSchema>;
 export type ClipSpec = z.output<typeof Clip>;
 export type TerminalClip = Extract<ClipSpec, { type: 'terminal3d' }>;
 export type TitleClip = Extract<ClipSpec, { type: 'title' }>;
 export type CodeMorphClip = Extract<ClipSpec, { type: 'codeMorph' }>;
 export type BadgeClip = Extract<ClipSpec, { type: 'badge' }>;
+export type ArchitectureClip = Extract<ClipSpec, { type: 'architecture' }>;
+export type ArchNodeSpec = ArchitectureClip['nodes'][number];
+export type ArchEdgeSpec = ArchitectureClip['edges'][number];
 export type TerminalLineSpec = TerminalClip['lines'][number];
 export type CameraKeyframeSpec = Scene['camera']['keyframes'][number];
 export type TransitionSpec = TerminalClip['enter'];

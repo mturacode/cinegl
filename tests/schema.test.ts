@@ -78,6 +78,79 @@ clips:
     expect(errs[0]!.line).toBeGreaterThan(0);
   });
 
+  it('accepts an architecture clip and fills its defaults', () => {
+    const r = parseScene(`meta: { duration: 4 }
+clips:
+  - type: architecture
+    start: 0
+    duration: 4
+    nodes:
+      - { id: agent, label: Agent }
+      - { id: mcp, label: MCP server, sublabel: stdio, color: "#7ee787" }
+    edges:
+      - { from: agent, to: mcp, label: tools/call }
+`);
+    if (!r.ok) throw new Error(formatErrors(r.errors));
+    const clip = r.scene.clips[0]!;
+    if (clip.type !== 'architecture') throw new Error('type');
+    expect(clip.layout).toBe('auto');
+    expect(clip.edges).toEqual([{ from: 'agent', to: 'mcp', label: 'tools/call' }]);
+    expect(clip.particles).toBe(3);
+    expect(clip.nodes[1]!.at).toBeUndefined();
+  });
+
+  it('rejects an edge to an unknown node id at the edge line, listing the known ids', () => {
+    const errs = errorsOf(`meta: { duration: 4 }
+clips:
+  - type: architecture
+    start: 0
+    duration: 4
+    nodes:
+      - { id: agent, label: Agent }
+      - { id: mcp, label: MCP }
+    edges:
+      - { from: agent, to: mcp }
+      - from: mcp
+        to: chrome
+`);
+    expect(errs).toHaveLength(1);
+    expect(errs[0]).toMatchObject({ path: 'clips[0].edges[1].to', line: 12 });
+    expect(errs[0]!.message).toContain('unknown node id "chrome"');
+    expect(errs[0]!.message).toContain('agent, mcp');
+  });
+
+  it('rejects a duplicate node id at the second declaration', () => {
+    const errs = errorsOf(`meta: { duration: 4 }
+clips:
+  - type: architecture
+    start: 0
+    duration: 4
+    nodes:
+      - { id: a, label: A }
+      - { id: b, label: B }
+      - { id: a, label: Again }
+`);
+    expect(errs).toHaveLength(1);
+    expect(errs[0]).toMatchObject({ path: 'clips[0].nodes[2].id', line: 9 });
+    expect(errs[0]!.message).toContain('duplicate node id "a"');
+  });
+
+  it('rejects self-loops and manual layout without positions', () => {
+    const errs = errorsOf(`meta: { duration: 4 }
+clips:
+  - type: architecture
+    start: 0
+    duration: 4
+    layout: manual
+    nodes:
+      - { id: a, label: A, at: [0, 0, 0] }
+      - { id: b, label: B }
+    edges:
+      - { from: a, to: a }
+`);
+    expect(errs.map((e) => e.path).sort()).toEqual(['clips[0].edges[0]', 'clips[0].nodes[1]']);
+  });
+
   it('requires camera keyframes in increasing time order', () => {
     const errs = errorsOf(`meta: { duration: 5 }
 camera:

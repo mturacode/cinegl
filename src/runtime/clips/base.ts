@@ -7,6 +7,8 @@ export interface ClipContext {
   pxPerUnit: number;
   seed: number;
   fps: number;
+  /** output height / 1080: point sprites are sized in pixels and must scale with the render */
+  pxScale: number;
 }
 
 export interface ClipRuntime {

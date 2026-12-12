@@ -1,0 +1,57 @@
+# cinegl architecture explainer: 8s, 1080p, 60fps, one `architecture` clip.
+# Render:  npx cinegl render examples/architecture.cine.yaml -o out/architecture.mp4
+meta:
+  width: 1920
+  height: 1080
+  fps: 60
+  duration: 8
+  seed: 11
+
+background:
+  base: "#04050a"
+  colors: ["#1d2a6b", "#0b4f6c", "#3d1d5e", "#123a8a"]
+  intensity: 0.6
+  speed: 0.12
+  grain: 0.035
+  vignette: 0.6
+  particles: 120
+
+camera:
+  fov: 35
+  drift: 0.04
+  keyframes:
+    # follow the reveal left to right, then pull back to the whole pipeline
+    - { t: 0, position: [-7.8, 0.8, 11], lookAt: [-7.2, 0, 0] }
+    - { t: 5.3, position: [6.4, 0.5, 11], lookAt: [6.8, 0, 0], ease: easeInOutQuad }
+    - { t: 7.3, position: [0, 0.9, 21], lookAt: [0, 0, 0], ease: easeInOutCubic }
+
+bloom:
+  strength: 0.7
+  radius: 0.55
+  threshold: 0.9
+
+clips:
+  - type: architecture
+    start: 0
+    duration: 8
+    rotation: [-4, 6, 0]
+    exit: { type: none }
+    accent: "#a78bfa"
+    labelSize: 0.19
+    gap: [0.75, 0.5]
+    nodes:
+      - { id: agent, label: Coding agent, sublabel: writes YAML }
+      - { id: mcp, label: MCP server, sublabel: render_keyframes, color: "#7ee787" }
+      - { id: cli, label: cinegl CLI, sublabel: validate · render, color: "#7ee787" }
+      - { id: runtime, label: cinegl runtime, sublabel: three.js · t = n / fps, color: "#58a6ff" }
+      - { id: chrome, label: Headless Chrome, sublabel: N pages in parallel, color: "#58a6ff" }
+      - { id: ffmpeg, label: ffmpeg, sublabel: ordered frames, color: "#f0883e" }
+      - { id: mp4, label: launch.mp4, sublabel: 1920x1080 · 60 fps, color: "#f778ba" }
+    edges:
+      - { from: agent, to: mcp, label: stdio }
+      - { from: agent, to: cli, label: shell }
+      - { from: mcp, to: runtime }
+      - { from: cli, to: runtime }
+      - { from: runtime, to: chrome, label: renderFrame(n) }
+      - { from: chrome, to: ffmpeg, label: JPEG frames }
+      - { from: ffmpeg, to: mp4, label: H.264 }

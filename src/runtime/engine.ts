@@ -16,6 +16,7 @@ import { TerminalRuntime } from './clips/terminal.js';
 import { TitleRuntime } from './clips/title.js';
 import { CodeMorphRuntime } from './clips/codeMorph.js';
 import { BadgeRuntime } from './clips/badge.js';
+import { ArchitectureRuntime } from './clips/architecture.js';
 
 export interface EngineOptions {
   /** output size multiplier; 0.5 renders 960x540 for a 1080p scene with identical layout */
@@ -64,8 +65,8 @@ export async function createEngine(canvas: HTMLCanvasElement, scene: Scene, opts
   const particles = scene.background.particles > 0 ? new Particles(scene.background.particles, seed, accent, height / 1080) : null;
   if (particles) world.add(particles.points);
 
-  const ctx: ClipContext = { pxPerUnit: PX_PER_UNIT * Math.max(scale, 0.5), seed, fps };
-  const clips: ClipRuntime[] = scene.clips.map((spec, i) => buildClip(spec, ctx, 10 + i * 10));
+  const ctx: ClipContext = { pxPerUnit: PX_PER_UNIT * Math.max(scale, 0.5), seed, fps, pxScale: height / 1080 };
+  const clips: ClipRuntime[] = scene.clips.map((spec, i) => buildClip(spec, ctx, 10 + i * 10, i));
   for (const c of clips) world.add(c.group);
 
   // MSAA half-float target: HDR headroom for bloom, smooth geometry edges
@@ -132,7 +133,7 @@ export async function createEngine(canvas: HTMLCanvasElement, scene: Scene, opts
   };
 }
 
-function buildClip(spec: ClipSpec, ctx: ClipContext, order: number): ClipRuntime {
+function buildClip(spec: ClipSpec, ctx: ClipContext, order: number, index: number): ClipRuntime {
   switch (spec.type) {
     case 'terminal3d':
       return new TerminalRuntime(spec, ctx, order);
@@ -142,5 +143,7 @@ function buildClip(spec: ClipSpec, ctx: ClipContext, order: number): ClipRuntime
       return new CodeMorphRuntime(spec, ctx, order);
     case 'badge':
       return new BadgeRuntime(spec, ctx, order);
+    case 'architecture':
+      return new ArchitectureRuntime(spec, ctx, order, index);
   }
 }
