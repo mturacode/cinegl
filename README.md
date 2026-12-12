@@ -11,6 +11,7 @@
 Requirements: Node ≥ 20, pnpm, ffmpeg on `PATH`, and Google Chrome (or Playwright's Chromium in `~/Library/Caches/ms-playwright`, or any Chrome via `CINEGL_CHROME=/path/to/chrome`).
 
 ```sh
+git clone https://github.com/mturacode/cinegl && cd cinegl
 pnpm install
 pnpm build
 
@@ -47,7 +48,11 @@ clips:
     text: "Rendered with cinegl"
 ```
 
-Clip types: `terminal3d`, `codeMorph`, `title`, `badge`, `architecture` (an animated system diagram: glass node cards, edges that draw on in order, particles flowing along them; auto layout from the edge list). The whole schema, the aesthetic checklist and the agent loop are in [`skill/SKILL.md`](skill/SKILL.md); the full 12 s example is [`examples/launch.cine.yaml`](examples/launch.cine.yaml), the 8 s diagram is [`examples/architecture.cine.yaml`](examples/architecture.cine.yaml). Bad scenes fail with the YAML path and line:
+Clip types: `terminal3d`, `codeMorph`, `title`, `badge`, `architecture` (an animated system diagram: glass node cards, edges that draw on in order, particles flowing along them; auto layout from the edge list). The whole schema, the aesthetic checklist and the agent loop are in [`skill/SKILL.md`](skill/SKILL.md); the full 12 s example is [`examples/launch.cine.yaml`](examples/launch.cine.yaml), the 8 s diagram is [`examples/architecture.cine.yaml`](examples/architecture.cine.yaml). ![cinegl: last frame of examples/architecture.cine.yaml, cinegl's own render pipeline as an animated diagram](docs/architecture.jpg)
+
+<sub>The last frame of <code>examples/architecture.cine.yaml</code>: cinegl's own pipeline, drawn by cinegl.</sub>
+
+Bad scenes fail with the YAML path and line:
 
 ```
 line 9: clips[0].lines[1].speed: Invalid input: expected number, received string

@@ -2,8 +2,28 @@
   "name": "cinegl",
   "version": "0.1.0",
   "description": "Code-driven 3D launch videos for coding agents: YAML scene in, frame-exact 60fps MP4 out.",
-  "type": "module",
+  "keywords": [
+    "video",
+    "motion-graphics",
+    "webgl",
+    "threejs",
+    "ffmpeg",
+    "mcp",
+    "claude-code",
+    "coding-agent",
+    "launch-video",
+    "deterministic-rendering"
+  ],
+  "homepage": "https://github.com/mturacode/cinegl#readme",
+  "bugs": {
+    "url": "https://github.com/mturacode/cinegl/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mturacode/cinegl.git"
+  },
   "license": "MIT",
+  "type": "module",
   "bin": {
     "cinegl": "dist/cli.js",
     "cinegl-mcp": "dist/mcp/server.js"
