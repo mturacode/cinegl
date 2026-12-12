@@ -2,9 +2,9 @@
 
 **Code in, launch video out.** cinegl turns a short YAML scene into a cinematic 3D motion-graphics video: a glass terminal tilted in space typing your command, code that morphs, a title reveal with soft bloom over a dark mesh-gradient background. It renders frame-exact to MP4 through headless Chrome and ffmpeg, and it is built to be driven by coding agents: an MCP server and a `SKILL.md` let an agent write a scene, **look at its own frames**, fix them and render.
 
-![cinegl launch video](out/launch.gif)
+![cinegl: frame 360 of examples/launch.cine.yaml](docs/hero.jpg)
 
-> The GIF and MP4 are build outputs, not checked in. Generate them with the commands below: `out/launch.mp4` (1920×1080, 60 fps, 720 frames, ~10 MB) and `out/launch.gif` (960 px, 30 fps).
+> The still above is frame 360 of the example. The GIF and MP4 are build outputs, not checked in. Generate them with the commands below: `out/launch.mp4` (1920×1080, 60 fps, 720 frames, ~10 MB) and `out/launch.gif` (960 px, 30 fps).
 
 ## Quickstart
 
