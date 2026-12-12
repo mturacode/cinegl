@@ -54,3 +54,30 @@ clips:
 `;
 
 export const tiny = (): Scene => sceneOf(tinyText);
+
+/**
+ * A 2 s architecture diagram on a flat black background with no grain, gradient, dust or vignette,
+ * so every lit pixel comes from the clip. By frame 45 (1.5 s) all nodes are in and particles flow.
+ */
+export const archText = `meta: { width: 640, height: 360, fps: 30, duration: 2, seed: 5 }
+background: { base: "#000000", intensity: 0, grain: 0, vignette: 0, particles: 0 }
+camera:
+  drift: 0
+  keyframes: [{ t: 0, position: [0, 0, 11], lookAt: [0, 0, 0] }]
+clips:
+  - type: architecture
+    start: 0
+    duration: 2
+    exit: { type: none }
+    revealAt: 0
+    edgeDuration: 0.3
+    nodes:
+      - { id: a, label: Agent, sublabel: yaml }
+      - { id: b, label: Runtime, color: "#58a6ff" }
+      - { id: c, label: Video, color: "#f778ba" }
+    edges:
+      - { from: a, to: b, label: render }
+      - { from: b, to: c }
+`;
+
+export const arch = (): Scene => sceneOf(archText);

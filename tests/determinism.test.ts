@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { renderStills } from '../src/render/render.js';
-import { exampleText, sceneOf, tiny } from './fixtures.js';
+import { Clip } from '../src/scene/schema.js';
+import { arch, exampleText, sceneOf, tiny } from './fixtures.js';
 
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 
@@ -25,5 +26,20 @@ describe('determinism (real browser)', () => {
     const [z] = await renderStills(scene, [20]);
     expect(sha(x!)).toBe(sha(y!));
     expect(sha(x!)).toBe(sha(z!));
+  });
+
+  it('covers every clip type between the tiny and architecture fixtures', () => {
+    const used = new Set([...tiny().clips, ...arch().clips].map((c) => c.type));
+    expect([...used].sort()).toEqual([...Clip.options.map((o) => o.shape.type.value)].sort());
+  });
+
+  it('renders flowing architecture particles identically: scrubbed, repeated and in a fresh browser', async () => {
+    const scene = arch();
+    // 45 and 52 are both after every edge has drawn, so only particle positions differ between them
+    const [a, b, a2] = await renderStills(scene, [45, 52, 45]);
+    const [fresh] = await renderStills(scene, [45]);
+    expect(sha(a!)).toBe(sha(a2!));
+    expect(sha(a!)).toBe(sha(fresh!));
+    expect(sha(a!)).not.toBe(sha(b!));
   });
 });

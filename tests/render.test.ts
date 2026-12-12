@@ -3,8 +3,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { ffmpegArgs, formatFromPath, renderVideo, resolveAt, writeKeyframes } from '../src/render/render.js';
-import { exampleText, sceneOf, tiny } from './fixtures.js';
+import { ffmpegArgs, formatFromPath, renderStills, renderVideo, resolveAt, writeKeyframes } from '../src/render/render.js';
+import { arch, exampleText, sceneOf, tiny } from './fixtures.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'cinegl-render-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -84,6 +84,30 @@ describe('renderVideo (real browser + ffmpeg)', () => {
     expect(a).toHaveLength(30);
     expect(new Set(a).size).toBeGreaterThan(20); // frames really change over time
     expect(md5s(four)).toEqual(a);
+  });
+});
+
+/** Decode a PNG to 8-bit grey with ffmpeg (already a hard dependency) and count pixels above `level`. */
+function litPixels(png: Buffer, level: number): { lit: number; total: number } {
+  const grey = execFileSync('ffmpeg', ['-v', 'error', '-f', 'png_pipe', '-i', 'pipe:0', '-f', 'rawvideo', '-pix_fmt', 'gray', 'pipe:1'], {
+    input: png,
+    maxBuffer: 64 << 20,
+  });
+  let lit = 0;
+  for (const v of grey) if (v > level) lit++;
+  return { lit, total: grey.length };
+}
+
+describe('architecture clip (real browser)', () => {
+  it('draws nothing before the first node and a lit diagram mid-clip', async () => {
+    const [before, mid] = await renderStills(arch(), [0, 30]);
+    const empty = litPixels(before!, 24);
+    const full = litPixels(mid!, 24);
+    expect(full.total).toBe(640 * 360);
+    expect(empty.lit).toBe(0); // black background, nothing revealed yet
+    // three cards, two edges and their glow: well over 2% of the frame, and not a blown-out white sheet
+    expect(full.lit / full.total).toBeGreaterThan(0.02);
+    expect(litPixels(mid!, 250).lit / full.total).toBeLessThan(0.05);
   });
 });
 
