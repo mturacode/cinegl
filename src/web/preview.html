@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>cinegl preview</title>
+    <style>
+      :root { color-scheme: dark; font: 13px/1.4 ui-monospace, Menlo, monospace; }
+      html, body { margin: 0; height: 100%; background: #07080c; color: #c9d1d9; }
+      body { display: grid; grid-template-rows: 1fr auto; }
+      #wrap { display: grid; place-items: center; min-height: 0; padding: 16px; }
+      canvas { max-width: 100%; max-height: 100%; aspect-ratio: var(--ar, 16/9); box-shadow: 0 20px 80px #000a; border-radius: 6px; }
+      #bar { display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-top: 1px solid #ffffff14; background: #0b0d12; }
+      #bar button { background: #ffffff10; color: inherit; border: 1px solid #ffffff1f; border-radius: 6px; padding: 4px 12px; cursor: pointer; font: inherit; }
+      #scrub { flex: 1; accent-color: #a78bfa; }
+      #time { min-width: 170px; text-align: right; color: #8b949e; }
+      #errors { position: fixed; inset: 16px 16px auto 16px; white-space: pre-wrap; background: #2a0f14f0; border: 1px solid #f85149; color: #ffb3b0; padding: 12px 16px; border-radius: 8px; display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="wrap"><canvas id="stage"></canvas></div>
+    <div id="bar">
+      <button id="play">pause</button>
+      <input id="scrub" type="range" min="0" max="0" step="1" value="0" />
+      <span id="time">0.00s · f0</span>
+    </div>
+    <pre id="errors"></pre>
+    <script type="module" src="../preview/main.ts"></script>
+  </body>
+</html>

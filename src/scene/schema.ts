@@ -43,7 +43,7 @@ const TerminalLine = z.strictObject({
 });
 
 const TerminalTheme = z.strictObject({
-  background: Color.default('#0b0f17d9'),
+  background: Color.default('#0b0f17bf'),
   foreground: Color.default('#e6edf3'),
   dim: Color.default('#7d8590'),
   accent: Color.default('#a78bfa'),
@@ -69,7 +69,7 @@ const Title = z.strictObject({
   text: z.string().min(1),
   subtitle: z.string().optional(),
   size: z.number().positive().default(0.85).describe('cap height in world units'),
-  subtitleSize: z.number().positive().default(0.3),
+  subtitleSize: z.number().positive().default(0.26),
   weight: z.number().min(100).max(900).default(680),
   color: Color.default('#f5f7fb'),
   gradient: z.tuple([Color, Color]).optional(),

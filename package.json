@@ -20,8 +20,8 @@
     "build:runtime": "vite build",
     "build:node": "tsc -p tsconfig.node.json",
     "build": "pnpm build:runtime && pnpm build:node",
-    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
-    "pretest": "pnpm build:runtime",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json && tsc -p tsconfig.test.json",
+    "pretest": "pnpm build",
     "test": "vitest run"
   },
   "dependencies": {

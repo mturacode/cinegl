@@ -21,7 +21,7 @@ camera:
   drift: 0.05
   keyframes:
     - { t: 0, position: [-2.2, 0.9, 13.5], lookAt: [0, 0.1, 0] }
-    - { t: 5.5, position: [0.9, 0.25, 9.6], lookAt: [0.2, 0, 0], ease: easeInOutCubic }
+    - { t: 5.5, position: [0.9, 0.25, 10.4], lookAt: [0.2, 0, 0], ease: easeInOutCubic }
     - { t: 7.2, position: [0, 0.2, 11], lookAt: [0, 0.2, 0], ease: easeInOutQuart }
     - { t: 12, position: [0, 0.1, 10.2], lookAt: [0, 0.15, 0], ease: easeOutCubic }
 
@@ -38,7 +38,7 @@ clips:
     position: [0, 0, 0]
     rotation: [-6, 16, 1.5]
     size: [6.6, 3.7]
-    fontSize: 0.21
+    fontSize: 0.175
     enter: { type: rise, duration: 0.9, ease: easeOutExpo }
     exit: { type: scale, duration: 0.6, ease: easeInOutCubic }
     lines:
@@ -52,9 +52,9 @@ clips:
     start: 7.0
     duration: 5.0
     text: "Rendered with cinegl"
-    subtitle: "YAML in. Frame-exact 60fps video out. Made for coding agents."
+    subtitle: "YAML in. Frame-exact video out. Built for coding agents."
     position: [0, 0.35, 0]
-    size: 0.78
+    size: 0.72
     gradient: ["#ffffff", "#c4b5fd"]
     glow: 0.45
     enter: { type: rise, duration: 1.1, ease: easeOutExpo }
