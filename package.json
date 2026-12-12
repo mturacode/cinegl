@@ -1,0 +1,43 @@
+{
+  "name": "cinegl",
+  "version": "0.1.0",
+  "description": "Code-driven 3D launch videos for coding agents: YAML scene in, frame-exact 60fps MP4 out.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "cinegl": "dist/cli.js",
+    "cinegl-mcp": "dist/mcp/server.js"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "examples"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:runtime": "vite build",
+    "build:node": "tsc -p tsconfig.node.json",
+    "build": "pnpm build:runtime && pnpm build:node",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "pretest": "pnpm build:runtime",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "playwright-core": "1.66.0",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@types/node": "26.6.12",
+    "@types/three": "0.187.0",
+    "three": "0.187.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}
