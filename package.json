@@ -42,7 +42,8 @@
     "build": "pnpm build:runtime && pnpm build:node",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json && tsc -p tsconfig.test.json",
     "pretest": "pnpm build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "pnpm typecheck && pnpm build && pnpm test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
