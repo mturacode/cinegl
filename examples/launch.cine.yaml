@@ -37,7 +37,7 @@ clips:
     title: "~/launch — zsh"
     position: [0, 0, 0]
     rotation: [-6, 16, 1.5]
-    size: [6.6, 3.7]
+    size: [6.6, 3.1]
     fontSize: 0.175
     enter: { type: rise, duration: 0.9, ease: easeOutExpo }
     exit: { type: scale, duration: 0.6, ease: easeInOutCubic }
@@ -65,6 +65,7 @@ clips:
     duration: 3.8
     text: "npx cinegl render scene.cine.yaml"
     icon: "▸"
-    position: [0, -1.05, 0]
+    position: [0, -1.0, 0]
+    size: 0.21
     enter: { type: rise, duration: 0.8, ease: easeOutCubic }
     exit: { type: none }

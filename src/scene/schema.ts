@@ -97,7 +97,7 @@ const Badge = z.strictObject({
   ...clipBase,
   text: z.string().min(1),
   icon: z.string().optional(),
-  size: z.number().positive().default(0.26),
+  size: z.number().positive().default(0.22),
   color: Color.default('#e6edf3'),
   accent: Color.default('#a78bfa'),
 });
